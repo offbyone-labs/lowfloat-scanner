@@ -2,6 +2,9 @@
 
 Last checked: 2026-12-01 ~04:50 UTC
 
+## Launch
+- $SCAN launched on Pons 2026-12-01 15:56 UTC. CA `0xbf9230ec1ce1ea08d10b28995fabde8f77ee976e`, creator fee 3%. Pons: https://ponsfamily.com/launchpad/0xbf9230ec1ce1ea08d10b28995fabde8f77ee976e
+
 ## URLs
 - Site: **https://scanner.quintelagent.com** (HTTPS, Cloudflare Pages project `lowfloat-scanner`; fallback https://lowfloat-scanner.pages.dev)
 - Docs: https://scanner.quintelagent.com/docs
@@ -39,7 +42,7 @@ Last checked: 2026-12-01 ~04:50 UTC
 ## Needs the owner (launch day)
 1. **Launch morning:** in `site/config.js` set `ca` and `ponsUrl` (`https://ponsfamily.com/launchpad/<ca>`), then run:
    `./deploy.sh` (from the scanner folder). Always use this, not a plain `wrangler pages deploy`: quintelagent.com tells browsers to cache JS for 4 hours, and the script gives every file a fresh `?v=` URL so the new CA shows up immediately.
-2. **GitHub + X links:** set `LINKS.github` and `LINKS.x` in `site/config.js` once the repo and account exist. They're hidden until then. I didn't create a public GitHub repo on my own.
+2. **GitHub + X links:** both set (repo made public at launch, 2026-12-01).
 3. **Ticker:** placeholder `SCAN`. Change `COIN.ticker` if you pick another.
 4. **Custom domain** (optional): add `scanner.<domain>` in Cloudflare Pages once [DOMAIN] is decided.
 

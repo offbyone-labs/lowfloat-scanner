@@ -9,7 +9,7 @@ window.COIN = {
 
 // Top-bar links. Leave null to hide a link (no dead links on the page).
 window.LINKS = {
-  github: null, // e.g. "https://github.com/lowfloatlabs/launch-scanner"
+  github: "https://github.com/offbyone-labs/lowfloat-scanner",
   x: "https://x.com/LowFloatLabs",
 };
 

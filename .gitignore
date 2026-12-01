@@ -7,3 +7,6 @@ node_modules/
 CLAUDE.md
 .claude/
 *.local.json
+
+# Internal launch-day notes (local only)
+launch/LAUNCH-KIT.md

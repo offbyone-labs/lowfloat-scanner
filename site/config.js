@@ -3,8 +3,8 @@
 // (https://ponsfamily.com/launchpad/<ca>), then redeploy with ./deploy.sh (not plain wrangler).
 window.COIN = {
   ticker: "SCAN",
-  ca: null,
-  ponsUrl: null,
+  ca: "0xbf9230ec1ce1ea08d10b28995fabde8f77ee976e",
+  ponsUrl: "https://ponsfamily.com/launchpad/0xbf9230ec1ce1ea08d10b28995fabde8f77ee976e",
 };
 
 // Top-bar links. Leave null to hide a link (no dead links on the page).

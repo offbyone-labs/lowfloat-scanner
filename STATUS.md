@@ -3,9 +3,9 @@
 Last checked: 2026-12-01 ~04:50 UTC
 
 ## URLs
-- Site: **https://lowfloat-scanner.pages.dev** (HTTPS, Cloudflare Pages project `lowfloat-scanner`)
-- Docs: https://lowfloat-scanner.pages.dev/docs
-- Feed API: https://lowfloat-scanner-api.<account>.workers.dev/launches (Worker `lowfloat-scanner-api`)
+- Site: **https://scanner.quintelagent.com** (HTTPS, Cloudflare Pages project `lowfloat-scanner`; fallback https://lowfloat-scanner.pages.dev)
+- Docs: https://scanner.quintelagent.com/docs
+- Feed API: https://scanner-api.quintelagent.com/launches (Worker `lowfloat-scanner-api`)
 
 ## What works (real data, no sample data anywhere)
 - Live feed of the ~200 newest Pons launches. The Worker pulls 5 API pages and caches them for 45s; the page polls every 45s.
@@ -48,7 +48,7 @@ Last checked: 2026-12-01 ~04:50 UTC
 - Data can lag up to ~90s (45s Worker cache + 45s poll).
 - If Pons is slow, the Worker stops after a 10s budget and serves a partial feed (fewer pages), which shortens copycat history for that refresh.
 - `.html` URLs 308-redirect to clean URLs (`/docs.html` → `/docs`). This is Pages behavior and harmless.
-- The Worker runs on the `<account>` Cloudflare account's workers.dev subdomain. If you move accounts, update `SCANNER_API` in config.js and `connect-src` in `site/_headers`.
+- Both addresses are subdomains of quintelagent.com (same Cloudflare account). The Worker domain is set in `worker/wrangler.toml` (`routes`); if it changes, update `SCANNER_API` in config.js and `connect-src` in `site/_headers`.
 
 ## Decisions I made (logged per instructions)
 - Brand "Lowfloat Labs", ticker placeholder `$SCAN`, project names `lowfloat-scanner` / `lowfloat-scanner-api`.

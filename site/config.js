@@ -14,7 +14,7 @@ window.LINKS = {
 };
 
 // Feed proxy (Cloudflare Worker in ../worker). Pons' API has no CORS headers.
-window.SCANNER_API = "https://lowfloat-scanner-api.<account>.workers.dev/launches";
+window.SCANNER_API = "https://scanner-api.quintelagent.com/launches";
 
 // Public chain links.
 window.CHAIN = {

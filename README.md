@@ -2,9 +2,9 @@
 
 A live table of the newest [Pons](https://ponsfamily.com/launchpad) launches on Robinhood Chain. Each launch is scored 0–100, copycats (same name as an earlier launch) are flagged in red, and clicking a row opens the launch on Pons.
 
-- Site: https://lowfloat-scanner.pages.dev
-- Feed API (Worker): https://lowfloat-scanner-api.<account>.workers.dev/launches
-- Docs page: https://lowfloat-scanner.pages.dev/docs.html
+- Site: https://scanner.quintelagent.com (fallback: https://lowfloat-scanner.pages.dev)
+- Feed API (Worker): https://scanner-api.quintelagent.com/launches
+- Docs page: https://scanner.quintelagent.com/docs
 
 ## Layout
 

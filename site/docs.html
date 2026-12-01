@@ -84,7 +84,7 @@ score    = round(website + x + tax + original + activity)</code></pre>
     <p>Search by name, symbol or address. Set a minimum score. Hide copycats. Show only LIVE launches. Sort by any numeric column (click the header again to flip the order). Filters are remembered in your browser only.</p>
 
     <h2 id="api">Worker API</h2>
-    <p><code>GET https://lowfloat-scanner-api.<account>.workers.dev/launches</code> returns <code>{ source, fetchedAt, pages, partial, count, items[] }</code>. Read-only, open CORS, cached for 45 seconds. Responds 502 with <code>{ error }</code> if Pons can't be reached.</p>
+    <p><code>GET https://scanner-api.quintelagent.com/launches</code> returns <code>{ source, fetchedAt, pages, partial, count, items[] }</code>. Read-only, open CORS, cached for 45 seconds. Responds 502 with <code>{ error }</code> if Pons can't be reached.</p>
 
     <h2 id="status">Status</h2>
     <p>Live now: everything above. Planned (not built): all-time copycat history, deployer history, checking that websites load, and score alerts.</p>

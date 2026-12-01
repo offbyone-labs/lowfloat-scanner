@@ -36,7 +36,7 @@ Last checked: 2026-12-01 ~04:50 UTC
 - [x] Unit tests: `node --test tests/` → 10/10 pass
 - [x] Independent 4-reviewer + skeptic review: 18 findings confirmed and fixed (partial-feed NEW mislabel, focus loss on refresh, CSP unsafe-inline, Worker total deadline, 721–900px table clipping, 320px top bar, placeholder contrast, hero overclaim, docs rounding note, a11y semantics)
 
-## Needs the owner
+## Needs the owner (launch day)
 1. **Launch morning:** in `site/config.js` set `ca` and `ponsUrl` (`https://ponsfamily.com/launchpad/<ca>`), then run:
    `npx wrangler pages deploy site --project-name lowfloat-scanner --branch main --commit-dirty=true`
 2. **GitHub + X links:** set `LINKS.github` and `LINKS.x` in `site/config.js` once the repo and account exist. They're hidden until then. I didn't create a public GitHub repo on my own.

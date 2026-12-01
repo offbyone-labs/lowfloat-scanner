@@ -1,0 +1,60 @@
+# STATUS — Launch Scanner (Product 1)
+
+Last checked: 2026-12-01 ~04:50 UTC
+
+## URLs
+- Site: **https://lowfloat-scanner.pages.dev** (HTTPS, Cloudflare Pages project `lowfloat-scanner`)
+- Docs: https://lowfloat-scanner.pages.dev/docs
+- Feed API: https://lowfloat-scanner-api.<account>.workers.dev/launches (Worker `lowfloat-scanner-api`)
+
+## What works (real data, no sample data anywhere)
+- Live feed of the ~200 newest Pons launches. The Worker pulls 5 API pages and caches them for 45s; the page polls every 45s.
+- 0–100 score per launch with a per-row breakdown ("Why N" / arrow button): website (own / borrowed / none), X (profile / post / none), creator tax tiers, original vs copycat, log-scaled trades + volume.
+- COPYCAT flag in red: normalized name matches an earlier launch in the window. Breakdown links to the first launch.
+- LIVE badge (trade in the last 5 min), NEW badge (appeared after you opened the page), GRAD badge.
+- Filters: search, min score, hide copycats, live only. Sort by age, score, tax, trades, volume, MCap (click a header twice to flip). Filters are remembered per browser.
+- A row or name click opens `https://ponsfamily.com/launchpad/<address>`.
+- Live bar: UTC clock, "Updated Xs ago" (real data age), next-refresh countdown, feed state.
+- Stats row computed from the loaded feed (launches scanned, copycat %, own site + X profile %, median score). Hidden until real data loads.
+- CA strip: `ca: null` shows "launching today on Pons" and hides Copy/Buy/Explorer. Tested locally with a real address: Copy CA (clipboard), Buy on Pons, Explorer (robin.etherscan.io) all work.
+- Shared layout order: top bar → CA strip → live bar → hero + product → how it works → stats → status (Live now / Planned) → footer.
+- Security: every API string is HTML-escaped, only http(s) URLs are linked, strict CSP (`script-src 'self'`, no inline styles), no secrets (none are needed).
+
+## What's sample
+- Nothing. If the feed is down the page says "Feed unavailable" and retries. It never shows invented rows.
+
+## QA checklist
+- [x] Main feature works with real data
+- [x] No console errors (fresh tab, deployed site, / and /docs)
+- [x] Works in Chrome desktop + phone widths (320, 375, 800, 1000, 1240px; no horizontal scroll)
+- [ ] **Safari not tested.** I can't drive Safari from here. The CSS avoids known Safari traps, but please open the URL on an iPhone once.
+- [x] CA strip tested with `ca: null` (deployed) and a real CA (local copy)
+- [x] Links: Docs works. GitHub/X are hidden until set (see below), so there are no dead links.
+- [x] Nothing on the page claims more than the product does (hero says "refreshed every 45 seconds"; planned items are labeled "Planned (not built yet)")
+- [x] HTTPS
+- [x] Contrast: every text/background pair is ≥ 5.3:1 (muted gray 6.9:1, red 6.5:1, amber 11.3:1)
+- [x] Unit tests: `node --test tests/` → 10/10 pass
+- [x] Independent 4-reviewer + skeptic review: 18 findings confirmed and fixed (partial-feed NEW mislabel, focus loss on refresh, CSP unsafe-inline, Worker total deadline, 721–900px table clipping, 320px top bar, placeholder contrast, hero overclaim, docs rounding note, a11y semantics)
+
+## Needs the owner
+1. **Launch morning:** in `site/config.js` set `ca` and `ponsUrl` (`https://ponsfamily.com/launchpad/<ca>`), then run:
+   `npx wrangler pages deploy site --project-name lowfloat-scanner --branch main --commit-dirty=true`
+2. **GitHub + X links:** set `LINKS.github` and `LINKS.x` in `site/config.js` once the repo and account exist. They're hidden until then. I didn't create a public GitHub repo on my own.
+3. **Ticker:** placeholder `SCAN`. Change `COIN.ticker` if you pick another.
+4. **Custom domain** (optional): add `scanner.<domain>` in Cloudflare Pages once [DOMAIN] is decided.
+
+## Known issues / limits
+- The copycat check only sees the loaded window (~200 launches, about the last 11h). Older originals aren't known, so the oldest copy inside the window counts as "original". This is documented on /docs; all-time history is planned.
+- Data can lag up to ~90s (45s Worker cache + 45s poll).
+- If Pons is slow, the Worker stops after a 10s budget and serves a partial feed (fewer pages), which shortens copycat history for that refresh.
+- `.html` URLs 308-redirect to clean URLs (`/docs.html` → `/docs`). This is Pages behavior and harmless.
+- The Worker runs on the `<account>` Cloudflare account's workers.dev subdomain. If you move accounts, update `SCANNER_API` in config.js and `connect-src` in `site/_headers`.
+
+## Decisions I made (logged per instructions)
+- Brand "Lowfloat Labs", ticker placeholder `$SCAN`, project names `lowfloat-scanner` / `lowfloat-scanner-api`.
+- 45s cache + 45s poll; 5 pages (~200 launches) per refresh.
+- Score weights: website 20, X 20, tax 15, original 20, activity 25. "Borrowed" websites (t.co, axiom.trade, nvidia.com, etc.) get 5, and X post links get 10, because real launches do this a lot.
+- Copycat matching uses the name only, not the symbol (short tickers collide too often).
+- No token artwork shown (avoids hotlinking unvetted images).
+- Built the shared layout inside `scanner/` because `_shared/` doesn't exist yet. I didn't touch any other folder.
+- Pages project created with `wrangler pages project create --force` (wrangler 4.169 otherwise redirects Pages to Workers).

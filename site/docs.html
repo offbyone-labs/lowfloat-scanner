@@ -43,7 +43,7 @@
     <ul>
       <li>Source: the public Pons endpoint <code>https://ponsfamily.com/api/launches?sort=newest</code>, paginated with <code>&amp;cursor=&lt;nextCursor&gt;</code>.</li>
       <li>The Pons API doesn't send CORS headers, so browsers can't call it directly. A small Cloudflare Worker fetches 5 pages (about 200 launches), trims each to the fields below and caches the result for 45 seconds.</li>
-      <li>The page refreshes every 45 seconds. "Updated Xs ago" in the top bar is the age of the data since the Worker pulled it from Pons.</li>
+      <li>The page refreshes every 45 seconds. "Updated Xs ago" in the top bar is the age of the data since the Worker pulled it from Pons, so a brand-new launch can take up to about 90 seconds to appear.</li>
       <li>Fields used: <code>address, name, symbol, createdAt, lastTradeAt, stage, volumeUsd, marketCapUsd, tradeCount, creatorTaxBps, socials.twitter, socials.website</code>.</li>
       <li>No data is invented. If the feed is down, the page says so and retries.</li>
     </ul>
@@ -62,6 +62,7 @@
     <pre><code>activity = 12.5 × min(1, log10(trades+1) / log10(201))
          + 12.5 × min(1, log10(volumeUsd+1) / log10(10001))
 score    = round(website + x + tax + original + activity)</code></pre>
+    <p class="muted">Activity is rounded to one decimal before the total is rounded, exactly as each row's breakdown shows it.</p>
     <p>Each row's arrow button shows its exact breakdown. The scoring runs in your browser. You can read the code at <a href="score.js"><code>/score.js</code></a>.</p>
 
     <h2 id="copycat">Copycat check</h2>
@@ -97,16 +98,6 @@ score    = round(website + x + tax + original + activity)</code></pre>
   </footer>
 
   <script src="config.js"></script>
-  <script>
-    (function () {
-      var C = window.COIN || {}, L = window.LINKS || {};
-      var t = "$" + String(C.ticker || "SCAN").replace(/^\$/, "");
-      document.querySelectorAll("[data-ticker]").forEach(function (el) { el.textContent = t; });
-      function ok(u) { try { var p = new URL(u); return p.protocol === "https:" ? p.href : null; } catch (e) { return null; } }
-      var gh = ok(L.github), x = ok(L.x);
-      if (gh) { var g = document.getElementById("link-github"); g.href = gh; g.hidden = false; }
-      if (x) { var e = document.getElementById("link-x"); e.href = x; e.hidden = false; }
-    })();
-  </script>
+  <script src="docs.js"></script>
 </body>
 </html>

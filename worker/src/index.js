@@ -6,7 +6,8 @@
 const UPSTREAM = "https://ponsfamily.com/api/launches?sort=newest";
 const PAGES = 5; // ~40 items per page → ~200 launches
 const CACHE_SECONDS = 45;
-const UPSTREAM_TIMEOUT_MS = 8000;
+const UPSTREAM_TIMEOUT_MS = 8000; // per page
+const TOTAL_BUDGET_MS = 10000; // whole build; stays under the page's 15s timeout
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -72,10 +73,10 @@ function trim(item) {
   };
 }
 
-async function fetchPage(cursor) {
+async function fetchPage(cursor, timeoutMs) {
   const url = cursor ? `${UPSTREAM}&cursor=${encodeURIComponent(cursor)}` : UPSTREAM;
   const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), UPSTREAM_TIMEOUT_MS);
+  const t = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const res = await fetch(url, {
       headers: { Accept: "application/json", "User-Agent": "lowfloat-scanner/1.0" },
@@ -96,10 +97,17 @@ async function buildFeed() {
   let cursor = null;
   let pages = 0;
   let partial = false;
+  const deadline = Date.now() + TOTAL_BUDGET_MS;
   for (let i = 0; i < PAGES; i++) {
+    let timeout = UPSTREAM_TIMEOUT_MS;
+    if (i > 0) {
+      const left = deadline - Date.now();
+      if (left < 1000) { partial = true; break; } // slow upstream: ship what we have
+      timeout = Math.min(UPSTREAM_TIMEOUT_MS, left);
+    }
     let data;
     try {
-      data = await fetchPage(cursor);
+      data = await fetchPage(cursor, timeout);
     } catch (err) {
       if (i === 0) throw err; // nothing usable at all
       partial = true; // keep what we have; copycat history is just shorter

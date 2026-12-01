@@ -27,6 +27,7 @@
     loading: false,
     firstLoadDone: false,
     known: new Set(), // addresses seen in earlier refreshes
+    maxSeenCreatedAt: 0, // newest createdAt seen so far
     fresh: new Set(), // addresses that appeared after the first load (NEW)
     expanded: new Set(),
     limit: PAGE_SIZE,
@@ -185,10 +186,19 @@
       })
       .then(function (body) {
         var scored = S.scoreFeed(body.items.filter(function (it) { return it && isAddr(it.address); }));
+        // NEW = not seen before AND newer than anything we'd already seen
+        // (so a partial first load doesn't mark hours-old launches as NEW later).
+        var prevMax = state.maxSeenCreatedAt;
         if (state.firstLoadDone) {
-          scored.forEach(function (it) { if (!state.known.has(it.address)) state.fresh.add(it.address); });
+          scored.forEach(function (it) {
+            if (!state.known.has(it.address) && Number(it.createdAt) > prevMax) state.fresh.add(it.address);
+          });
         }
-        scored.forEach(function (it) { state.known.add(it.address); });
+        scored.forEach(function (it) {
+          state.known.add(it.address);
+          var c = Number(it.createdAt);
+          if (isFinite(c) && c > state.maxSeenCreatedAt) state.maxSeenCreatedAt = c;
+        });
         state.items = scored;
         state.fetchedAt = Number(body.fetchedAt) || Math.floor(nowS());
         state.receivedAt = Date.now();
@@ -305,9 +315,9 @@
     var cls = "row" + (sc.copycat ? " is-copy" : "") + (state.fresh.has(it.address) && !state.renderedFresh.has(it.address) ? " is-new" : "");
     var copyLine = sc.copycat ? '<span class="copy-of">copy of ' + esc(shortAddr(sc.copycat.originalAddress)) + "</span>" : "";
     var html =
-      '<tr class="' + cls + '" data-addr="' + esc(it.address) + '" tabindex="0" role="link" aria-label="Open ' + nameTitle + ' on Pons, score ' + sc.score + (sc.copycat ? ", copycat" : "") + '">' +
+      '<tr class="' + cls + '" data-addr="' + esc(it.address) + '">' +
       '<td class="c-age" title="' + esc(new Date(Number(it.createdAt) * 1000).toUTCString()) + '">' + ago(nowS() - Number(it.createdAt)) + "</td>" +
-      '<td class="c-name"><span class="nm">' + esc(it.name || "(no name)") + '</span><span class="sym">$' + esc(it.symbol) + "</span>" +
+      '<td class="c-name"><a class="nm" href="' + esc(ponsUrl(it.address)) + '" target="_blank" rel="noopener noreferrer" data-focus="n-' + esc(it.address) + '" aria-label="' + nameTitle + ', score ' + sc.score + (sc.copycat ? ", copycat" : "") + ', open on Pons">' + esc(it.name || "(no name)") + '</a><span class="sym">$' + esc(it.symbol) + "</span>" +
         '<span class="addr">' + esc(shortAddr(it.address)) + "</span>" + copyLine + "</td>" +
       '<td class="c-score"><div class="score" title="Score ' + sc.score + ' / 100"><span class="score-n">' + sc.score + '</span><span class="score-bar"><i data-w="' + sc.score + '"></i></span></div></td>' +
       '<td class="c-flags">' + flagsCell(it) + "</td>" +
@@ -316,7 +326,7 @@
       '<td class="c-num" data-label="Trades">' + int(it.tradeCount) + "</td>" +
       '<td class="c-num" data-label="Vol">' + usd(it.volumeUsd) + "</td>" +
       '<td class="c-num" data-label="MCap">' + usd(it.marketCapUsd) + "</td>" +
-      '<td class="c-more"><button class="more-btn" type="button" data-more="' + esc(it.address) + '" aria-expanded="' + open + '" aria-label="Score breakdown for ' + nameTitle + '"><span class="lbl">Why ' + sc.score + "</span>" + ICON.chev + "</button></td>" +
+      '<td class="c-more"><button class="more-btn" type="button" data-more="' + esc(it.address) + '" data-focus="m-' + esc(it.address) + '" aria-expanded="' + open + '" aria-label="Score breakdown for ' + nameTitle + '"><span class="lbl">Why ' + sc.score + "</span>" + ICON.chev + "</button></td>" +
       "</tr>";
     if (open) html += '<tr class="detail"><td colspan="10">' + breakdown(it) + "</td></tr>";
     return html;
@@ -324,15 +334,19 @@
 
   function renderTable() {
     var body = $("feed-body");
+    // Remember keyboard focus so the 45s refresh doesn't throw it away.
+    var ae = document.activeElement;
+    var focusKey = ae && body.contains(ae) && ae.getAttribute ? ae.getAttribute("data-focus") : null;
     if (!state.items.length) {
       if (state.error) {
         body.innerHTML = '<tr class="state-row"><td colspan="10"><span class="mono red-text">Feed unavailable: ' + esc(state.error) + '</span><br /><button class="btn btn-ghost" type="button" id="retry">Retry now</button></td></tr>';
         var r = $("retry");
         if (r) r.addEventListener("click", fetchFeed);
+        $("feed-count").textContent = "Feed unavailable";
       } else {
         body.innerHTML = '<tr class="state-row"><td colspan="10"><span class="mono muted">Loading the newest launches…</span></td></tr>';
+        $("feed-count").textContent = "Loading";
       }
-      $("feed-count").textContent = "";
       $("show-more").hidden = true;
       return;
     }
@@ -348,7 +362,13 @@
     }
     list.slice(0, state.limit).forEach(function (it) { if (state.fresh.has(it.address)) state.renderedFresh.add(it.address); });
     var shown = Math.min(list.length, state.limit);
-    $("feed-count").textContent = "Showing " + shown + " of " + list.length + " matching · " + state.items.length + " in feed";
+    $("feed-count").textContent = list.length
+      ? "Showing " + shown + " of " + list.length + " matching · " + state.items.length + " in feed"
+      : "No launches match these filters · " + state.items.length + " in feed";
+    if (focusKey) {
+      var target = body.querySelector('[data-focus="' + focusKey.replace(/[^a-z0-9-]/gi, "") + '"]');
+      if (target) { try { target.focus({ preventScroll: true }); } catch (e) { target.focus(); } }
+    }
     $("show-more").hidden = list.length <= state.limit;
 
     document.querySelectorAll(".feed th button[data-sort]").forEach(function (b) {
@@ -439,19 +459,13 @@
       if (more) {
         var a = more.getAttribute("data-more");
         if (state.expanded.has(a)) state.expanded.delete(a); else state.expanded.add(a);
+        more.focus();
         renderTable();
-        var again = body.querySelector('[data-more="' + a + '"]');
-        if (again) again.focus();
         return;
       }
       if (e.target.closest("a, button")) return; // links/buttons inside rows do their own thing
       var row = e.target.closest("tr.row");
       if (row) openRow(row);
-    });
-    body.addEventListener("keydown", function (e) {
-      if (e.key !== "Enter") return;
-      var row = e.target.closest && e.target.closest("tr.row");
-      if (row && e.target === row) { e.preventDefault(); openRow(row); }
     });
 
     document.addEventListener("visibilitychange", function () {

@@ -71,10 +71,10 @@
     <!-- 4. Hero + working product -->
     <section class="hero wrap">
       <p class="micro mono">Pons · Robinhood Chain · live feed</p>
-      <h1>Every new Pons launch, scored 0–100 the moment it lands, with copycats flagged in red.</h1>
+      <h1>The newest Pons launches, scored 0–100 and refreshed every 45 seconds, with copycats flagged in red.</h1>
     </section>
 
-    <section class="panel wrap" id="feed" aria-labelledby="feed-title">
+    <section class="panel wrap" id="feed" aria-labelledby="feed-title" tabindex="-1">
       <div class="panel-head">
         <h2 class="micro mono" id="feed-title"><span class="amber">01</span> / FEED</h2>
         <span class="micro mono muted" id="feed-meta">Newest launches from ponsfamily.com</span>
@@ -135,8 +135,8 @@
       </div>
 
       <div class="panel-foot">
-        <p class="micro mono muted" id="feed-hint">Click a row to open it on Pons. Click the arrow for the score breakdown.</p>
-        <p class="micro mono muted" id="feed-count"></p>
+        <p class="micro mono muted" id="feed-hint">Click a name or row to open it on Pons. Click the arrow for the score breakdown.</p>
+        <p class="micro mono muted" id="feed-count" role="status" aria-live="polite"></p>
         <button class="btn btn-ghost" id="show-more" type="button" hidden>Show more</button>
       </div>
     </section>

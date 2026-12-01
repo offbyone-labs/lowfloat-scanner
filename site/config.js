@@ -10,7 +10,7 @@ window.COIN = {
 // Top-bar links. Leave null to hide a link (no dead links on the page).
 window.LINKS = {
   github: null, // e.g. "https://github.com/lowfloatlabs/launch-scanner"
-  x: null, // e.g. "https://x.com/lowfloatlabs"
+  x: "https://x.com/LowFloatLabs",
 };
 
 // Feed proxy (Cloudflare Worker in ../worker). Pons' API has no CORS headers.

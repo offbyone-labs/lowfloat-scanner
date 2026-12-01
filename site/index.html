@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Launch Scanner · Lowfloat Labs</title>
+  <meta name="description" content="A live, scored feed of the newest Pons launches on Robinhood Chain, with copycat flags." />
+  <meta name="theme-color" content="#0A0A0A" />
+  <meta property="og:title" content="Launch Scanner · Lowfloat Labs" />
+  <meta property="og:description" content="Live feed of the newest Pons launches, scored 0–100, with copycat flags." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip" href="#feed">Skip to the scanner</a>
+
+  <!-- 1. Top bar -->
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <a class="brand" href="./" aria-label="Lowfloat Labs Launch Scanner home">
+        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="1.5" y="1.5" width="29" height="29" rx="3" fill="none" stroke="currentColor" stroke-width="2" />
+          <path d="M6 22h20" stroke="#FFB547" stroke-width="3" stroke-linecap="square" />
+          <path d="M6 15h6M14 15h3M19 15h7" stroke="currentColor" stroke-width="2" stroke-linecap="square" opacity=".55" />
+          <path d="M6 9h11" stroke="currentColor" stroke-width="2" stroke-linecap="square" opacity=".3" />
+        </svg>
+        <span class="brand-text"><span class="brand-labs">Lowfloat Labs</span><span class="brand-prod">Launch Scanner</span></span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="docs.html">Docs</a>
+        <a href="#" id="link-github" hidden target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="#" id="link-x" hidden target="_blank" rel="noopener noreferrer">X</a>
+        <a class="btn btn-amber" href="#feed">Open App</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 2. CA strip -->
+  <div class="ca-strip" id="ca-strip">
+    <div class="wrap ca-in">
+      <span class="ca-ticker mono" data-ticker>$SCAN</span>
+      <span class="ca-sep" aria-hidden="true">·</span>
+      <span class="ca-label mono">Contract:</span>
+      <code class="ca-value mono" id="ca-value">launching today on Pons</code>
+      <span class="ca-actions">
+        <button class="ca-btn mono" id="ca-copy" type="button" hidden>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 5V2.8A.8.8 0 0 0 10.2 2H2.8a.8.8 0 0 0-.8.8v7.4c0 .44.36.8.8.8H5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          <span id="ca-copy-label">Copy CA</span>
+        </button>
+        <a class="ca-btn mono" id="ca-buy" href="#" target="_blank" rel="noopener noreferrer" hidden>Buy on Pons</a>
+        <a class="ca-btn mono" id="ca-explorer" href="#" target="_blank" rel="noopener noreferrer" hidden>Explorer</a>
+      </span>
+    </div>
+  </div>
+
+  <!-- 3. Live indicator -->
+  <div class="livebar" role="status" aria-live="off">
+    <div class="wrap livebar-in mono">
+      <span class="lb-item"><span class="dot" id="feed-dot" aria-hidden="true"></span><span id="feed-state">Connecting to feed</span></span>
+      <span class="lb-item">UTC <time id="utc-clock">--:--:--</time></span>
+      <span class="lb-item">Updated <span id="updated-ago">—</span></span>
+      <span class="lb-item">Next refresh <span id="next-refresh">—</span></span>
+    </div>
+  </div>
+
+  <main id="main">
+    <!-- 4. Hero + working product -->
+    <section class="hero wrap">
+      <p class="micro mono">Pons · Robinhood Chain · live feed</p>
+      <h1>Every new Pons launch, scored 0–100 the moment it lands, with copycats flagged in red.</h1>
+    </section>
+
+    <section class="panel wrap" id="feed" aria-labelledby="feed-title">
+      <div class="panel-head">
+        <h2 class="micro mono" id="feed-title"><span class="amber">01</span> / FEED</h2>
+        <span class="micro mono muted" id="feed-meta">Newest launches from ponsfamily.com</span>
+      </div>
+
+      <div class="controls">
+        <label class="ctl ctl-search">
+          <span class="micro mono">Search</span>
+          <input id="f-search" type="search" placeholder="Name or $symbol" autocomplete="off" spellcheck="false" />
+        </label>
+        <label class="ctl ctl-range">
+          <span class="micro mono">Min score <output id="f-min-out" class="amber">0</output></span>
+          <input id="f-min" type="range" min="0" max="100" step="5" value="0" />
+        </label>
+        <label class="ctl ctl-check">
+          <input id="f-hide-copy" type="checkbox" />
+          <span class="box" aria-hidden="true"></span>
+          <span class="micro mono">Hide copycats</span>
+        </label>
+        <label class="ctl ctl-check">
+          <input id="f-live-only" type="checkbox" />
+          <span class="box" aria-hidden="true"></span>
+          <span class="micro mono">Live only</span>
+        </label>
+        <label class="ctl ctl-sort">
+          <span class="micro mono">Sort</span>
+          <select id="f-sort">
+            <option value="createdAt">Newest</option>
+            <option value="score">Score</option>
+            <option value="volumeUsd">Volume</option>
+            <option value="tradeCount">Trades</option>
+            <option value="marketCapUsd">Market cap</option>
+            <option value="creatorTaxBps">Creator tax</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="table-wrap">
+        <table class="feed" aria-describedby="feed-hint">
+          <thead>
+            <tr>
+              <th scope="col" class="c-age"><button type="button" data-sort="createdAt">Age</button></th>
+              <th scope="col" class="c-name">Launch</th>
+              <th scope="col" class="c-score"><button type="button" data-sort="score">Score</button></th>
+              <th scope="col" class="c-flags">Flags</th>
+              <th scope="col" class="c-soc">Links</th>
+              <th scope="col" class="c-num"><button type="button" data-sort="creatorTaxBps">Tax</button></th>
+              <th scope="col" class="c-num"><button type="button" data-sort="tradeCount">Trades</button></th>
+              <th scope="col" class="c-num"><button type="button" data-sort="volumeUsd">Volume</button></th>
+              <th scope="col" class="c-num"><button type="button" data-sort="marketCapUsd">MCap</button></th>
+              <th scope="col" class="c-more"><span class="sr">Score breakdown</span></th>
+            </tr>
+          </thead>
+          <tbody id="feed-body">
+            <tr class="state-row"><td colspan="10"><span class="mono muted">Loading the newest launches…</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="panel-foot">
+        <p class="micro mono muted" id="feed-hint">Click a row to open it on Pons. Click the arrow for the score breakdown.</p>
+        <p class="micro mono muted" id="feed-count"></p>
+        <button class="btn btn-ghost" id="show-more" type="button" hidden>Show more</button>
+      </div>
+    </section>
+
+    <!-- 5. How it works -->
+    <section class="section wrap" aria-labelledby="how-title">
+      <h2 class="micro mono" id="how-title"><span class="amber">02</span> / HOW IT WORKS</h2>
+      <ol class="steps">
+        <li>
+          <span class="step-n mono">A</span>
+          <h3>Pull</h3>
+          <p>Our Cloudflare Worker reads the newest ~200 launches from the public Pons API and caches them for 45 seconds. The page refreshes on the same beat.</p>
+        </li>
+        <li>
+          <span class="step-n mono">B</span>
+          <h3>Score</h3>
+          <p>Each launch gets 0–100 points: its own website (20), an X profile (20), creator tax (15), not being a copycat (20) and early trades plus volume (25).</p>
+        </li>
+        <li>
+          <span class="step-n mono">C</span>
+          <h3>Flag</h3>
+          <p>A launch whose name matches an earlier launch in the window is marked <span class="copy-chip mono">COPYCAT</span> and loses its originality points. Rows with a trade in the last 5 minutes show <span class="live-chip mono">LIVE</span>.</p>
+        </li>
+      </ol>
+      <p class="fine muted">The score is a checklist, not a prediction. It can't tell you whether a coin will go up. <a href="docs.html#score">Full formula</a>.</p>
+    </section>
+
+    <!-- 6. Stats row (computed from the loaded feed; hidden until real data arrives) -->
+    <section class="section wrap" id="stats" aria-labelledby="stats-title" hidden>
+      <h2 class="micro mono" id="stats-title"><span class="amber">03</span> / IN THIS FEED</h2>
+      <div class="stats">
+        <div class="stat"><span class="stat-v mono" id="s-count">—</span><span class="stat-k micro mono">Launches scanned</span></div>
+        <div class="stat"><span class="stat-v mono red-text" id="s-copy">—</span><span class="stat-k micro mono">Flagged copycat</span></div>
+        <div class="stat"><span class="stat-v mono" id="s-both">—</span><span class="stat-k micro mono">Own site + X profile</span></div>
+        <div class="stat"><span class="stat-v mono" id="s-median">—</span><span class="stat-k micro mono">Median score</span></div>
+      </div>
+      <p class="fine muted mono" id="s-window"></p>
+    </section>
+
+    <!-- 7. Status -->
+    <section class="section wrap" aria-labelledby="status-title">
+      <h2 class="micro mono" id="status-title"><span class="amber">04</span> / STATUS</h2>
+      <div class="status">
+        <div class="status-col">
+          <h3 class="micro mono"><span class="dot dot-on" aria-hidden="true"></span>Live now</h3>
+          <ul>
+            <li>Feed of the ~200 newest Pons launches, refreshed every 45s</li>
+            <li>0–100 score with a per-launch breakdown</li>
+            <li>Copycat detection by normalized name</li>
+            <li>LIVE badge for a trade in the last 5 minutes</li>
+            <li>Filters: search, min score, hide copycats, live only</li>
+            <li>Sort by age, score, tax, trades, volume, market cap</li>
+            <li>One click to the launch's Pons page</li>
+          </ul>
+        </div>
+        <div class="status-col planned">
+          <h3 class="micro mono"><span class="dot dot-off" aria-hidden="true"></span>Planned (not built yet)</h3>
+          <ul>
+            <li>Copycat check against all-time Pons history, not just the current window</li>
+            <li>Deployer history: how many coins a wallet has launched before</li>
+            <li>Website check: does the link actually load and mention the coin</li>
+            <li>Alerts for launches that cross a score you choose</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 8. Footer -->
+  <footer class="footer">
+    <div class="wrap footer-in">
+      <div class="mono"><span class="amber" data-ticker>$SCAN</span> · <a href="https://ponsfamily.com/launchpad" target="_blank" rel="noopener noreferrer">Pons</a> · Lowfloat Labs</div>
+      <div class="muted">Not financial advice. Experimental software. Scores are an automated checklist, not a recommendation.</div>
+      <div class="muted mono micro">Data: ponsfamily.com public API · <a href="docs.html">Docs</a></div>
+    </div>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="score.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

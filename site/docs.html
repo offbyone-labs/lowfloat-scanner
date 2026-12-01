@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Docs · Launch Scanner · Lowfloat Labs</title>
+  <meta name="description" content="How Launch Scanner pulls, scores and flags new Pons launches." />
+  <meta name="theme-color" content="#0A0A0A" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <a class="brand" href="./" aria-label="Lowfloat Labs Launch Scanner home">
+        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="1.5" y="1.5" width="29" height="29" rx="3" fill="none" stroke="currentColor" stroke-width="2" />
+          <path d="M6 22h20" stroke="#FFB547" stroke-width="3" stroke-linecap="square" />
+          <path d="M6 15h6M14 15h3M19 15h7" stroke="currentColor" stroke-width="2" stroke-linecap="square" opacity=".55" />
+          <path d="M6 9h11" stroke="currentColor" stroke-width="2" stroke-linecap="square" opacity=".3" />
+        </svg>
+        <span class="brand-text"><span class="brand-labs">Lowfloat Labs</span><span class="brand-prod">Launch Scanner</span></span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="docs.html" aria-current="page">Docs</a>
+        <a href="#" id="link-github" hidden target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="#" id="link-x" hidden target="_blank" rel="noopener noreferrer">X</a>
+        <a class="btn btn-amber" href="./#feed">Open App</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap doc">
+    <p class="micro mono amber">Docs · Launch Scanner</p>
+    <h1>How the scanner works</h1>
+    <p>Launch Scanner shows the newest token launches on <a href="https://ponsfamily.com/launchpad" target="_blank" rel="noopener noreferrer">Pons</a>, the launchpad on Robinhood Chain (an Ethereum L2). Every launch gets a 0–100 score from a public checklist, and launches that reuse an earlier launch's name are flagged <span class="copy-chip">COPYCAT</span>.</p>
+    <p><strong>The score is a checklist, not a prediction.</strong> A high score means a launch filled in its links, kept its tax low, isn't a name clone and has some early trading. It says nothing about whether the price will go up. Not financial advice.</p>
+
+    <h2 id="data">Data</h2>
+    <ul>
+      <li>Source: the public Pons endpoint <code>https://ponsfamily.com/api/launches?sort=newest</code>, paginated with <code>&amp;cursor=&lt;nextCursor&gt;</code>.</li>
+      <li>The Pons API doesn't send CORS headers, so browsers can't call it directly. A small Cloudflare Worker fetches 5 pages (about 200 launches), trims each to the fields below and caches the result for 45 seconds.</li>
+      <li>The page refreshes every 45 seconds. "Updated Xs ago" in the top bar is the age of the data since the Worker pulled it from Pons.</li>
+      <li>Fields used: <code>address, name, symbol, createdAt, lastTradeAt, stage, volumeUsd, marketCapUsd, tradeCount, creatorTaxBps, socials.twitter, socials.website</code>.</li>
+      <li>No data is invented. If the feed is down, the page says so and retries.</li>
+    </ul>
+
+    <h2 id="score">Score (0–100)</h2>
+    <table>
+      <thead><tr><th>Check</th><th>Points</th><th>Rule</th></tr></thead>
+      <tbody>
+        <tr><td>Website</td><td>20 / 5 / 0</td><td>20 for its own domain. 5 if the "website" points somewhere that isn't the project's own site: a link shortener (t.co, bit.ly), a social network, a trading terminal (axiom.trade, padre.gg, gmgn.ai), Pons itself, or a big brand (nvidia.com, cursor.com…). 0 for none.</td></tr>
+        <tr><td>X</td><td>20 / 10 / 0</td><td>20 for an X profile link (<code>x.com/handle</code>). 10 if it links to a single post (often someone else's) or another non-profile URL. 0 for none.</td></tr>
+        <tr><td>Creator tax</td><td>15 / 10 / 5 / 0</td><td>0% → 15. Up to 2% → 10. Up to 3% → 5. Over 3% → 0. Lower tax is better for traders.</td></tr>
+        <tr><td>Original</td><td>20 / 0</td><td>20 unless it's a copycat (see below).</td></tr>
+        <tr><td>Early activity</td><td>0–25</td><td>Half from trade count, half from USD volume, both log-scaled. 200 trades or $10,000 volume earns the full half. Example: 20 trades ≈ 7, $1,000 volume ≈ 9.4.</td></tr>
+      </tbody>
+    </table>
+    <pre><code>activity = 12.5 × min(1, log10(trades+1) / log10(201))
+         + 12.5 × min(1, log10(volumeUsd+1) / log10(10001))
+score    = round(website + x + tax + original + activity)</code></pre>
+    <p>Each row's arrow button shows its exact breakdown. The scoring runs in your browser. You can read the code at <a href="score.js"><code>/score.js</code></a>.</p>
+
+    <h2 id="copycat">Copycat check</h2>
+    <ul>
+      <li>Names are normalized: lowercase, accents removed, everything except a–z and 0–9 stripped. "Isaac Gr00t", "isaac gr00t!" and "ISAAC GR00T" all match.</li>
+      <li>Within the loaded feed, the <em>earliest</em> launch with a name is treated as the original. Every later launch with the same normalized name is flagged <span class="copy-chip">COPYCAT</span> and loses its 20 originality points. The breakdown links to the first one.</li>
+      <li>Limit: the check only sees the current window (about the last 200 launches). A clone of a launch older than that won't be flagged, and the oldest copy inside the window counts as the "original". Checking against all-time history is planned.</li>
+      <li>The ticker symbol isn't used for matching, because many unrelated coins share short tickers.</li>
+    </ul>
+
+    <h2 id="badges">Badges</h2>
+    <ul>
+      <li><span class="live-chip">LIVE</span> the launch had a trade in the last 5 minutes (from <code>lastTradeAt</code>).</li>
+      <li><span class="new-chip">NEW</span> the launch appeared in the feed after you opened the page.</li>
+      <li><span class="grad-chip">GRAD</span> the launch graduated from the bonding curve.</li>
+    </ul>
+
+    <h2 id="filters">Filters</h2>
+    <p>Search by name, symbol or address. Set a minimum score. Hide copycats. Show only LIVE launches. Sort by any numeric column (click the header again to flip the order). Filters are remembered in your browser only.</p>
+
+    <h2 id="api">Worker API</h2>
+    <p><code>GET https://lowfloat-scanner-api.<account>.workers.dev/launches</code> returns <code>{ source, fetchedAt, pages, partial, count, items[] }</code>. Read-only, open CORS, cached for 45 seconds. Responds 502 with <code>{ error }</code> if Pons can't be reached.</p>
+
+    <h2 id="status">Status</h2>
+    <p>Live now: everything above. Planned (not built): all-time copycat history, deployer history, checking that websites load, and score alerts.</p>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-in">
+      <div class="mono"><span class="amber" data-ticker>$SCAN</span> · <a href="https://ponsfamily.com/launchpad" target="_blank" rel="noopener noreferrer">Pons</a> · Lowfloat Labs</div>
+      <div class="muted">Not financial advice. Experimental software.</div>
+    </div>
+  </footer>
+
+  <script src="config.js"></script>
+  <script>
+    (function () {
+      var C = window.COIN || {}, L = window.LINKS || {};
+      var t = "$" + String(C.ticker || "SCAN").replace(/^\$/, "");
+      document.querySelectorAll("[data-ticker]").forEach(function (el) { el.textContent = t; });
+      function ok(u) { try { var p = new URL(u); return p.protocol === "https:" ? p.href : null; } catch (e) { return null; } }
+      var gh = ok(L.github), x = ok(L.x);
+      if (gh) { var g = document.getElementById("link-github"); g.href = gh; g.hidden = false; }
+      if (x) { var e = document.getElementById("link-x"); e.href = x; e.hidden = false; }
+    })();
+  </script>
+</body>
+</html>

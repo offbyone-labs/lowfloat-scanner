@@ -1,7 +1,7 @@
 name = "lowfloat-scanner-api"
 main = "src/index.js"
 compatibility_date = "2025-11-01"
-workers_dev = true
+workers_dev = false
 
 # Custom domain on the quintelagent.com zone (same Cloudflare account). Cloudflare creates the DNS record + cert.
 routes = [

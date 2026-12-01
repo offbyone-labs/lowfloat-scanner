@@ -38,12 +38,13 @@ Last checked: 2026-12-01 ~04:50 UTC
 
 ## Needs the owner (launch day)
 1. **Launch morning:** in `site/config.js` set `ca` and `ponsUrl` (`https://ponsfamily.com/launchpad/<ca>`), then run:
-   `npx wrangler pages deploy site --project-name lowfloat-scanner --branch main --commit-dirty=true`
+   `./deploy.sh` (from the scanner folder). Always use this, not a plain `wrangler pages deploy`: quintelagent.com tells browsers to cache JS for 4 hours, and the script gives every file a fresh `?v=` URL so the new CA shows up immediately.
 2. **GitHub + X links:** set `LINKS.github` and `LINKS.x` in `site/config.js` once the repo and account exist. They're hidden until then. I didn't create a public GitHub repo on my own.
 3. **Ticker:** placeholder `SCAN`. Change `COIN.ticker` if you pick another.
 4. **Custom domain** (optional): add `scanner.<domain>` in Cloudflare Pages once [DOMAIN] is decided.
 
 ## Known issues / limits
+- quintelagent.com's zone sets a 4-hour browser cache on JS/CSS. Handled by `deploy.sh` (content-hashed URLs), by `cache: "no-store"` on the feed fetch, and by the Worker resetting Cache-Control on cache hits. A plain `wrangler pages deploy site` would skip the hashing.
 - The copycat check only sees the loaded window (~200 launches, about the last 11h). Older originals aren't known, so the oldest copy inside the window counts as "original". This is documented on /docs; all-time history is planned.
 - Data can lag up to ~90s (45s Worker cache + 45s poll).
 - If Pons is slow, the Worker stops after a 10s budget and serves a partial feed (fewer pages), which shortens copycat history for that refresh.

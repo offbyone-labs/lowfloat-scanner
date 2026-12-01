@@ -1,6 +1,6 @@
 // The ONE place to change launch-day values. Redeploy after editing.
 // Launch morning: set ca to the contract address and ponsUrl to the coin's Pons page
-// (https://ponsfamily.com/launchpad/<ca>), then redeploy.
+// (https://ponsfamily.com/launchpad/<ca>), then redeploy with ./deploy.sh (not plain wrangler).
 window.COIN = {
   ticker: "SCAN",
   ca: null,

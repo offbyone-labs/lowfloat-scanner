@@ -176,7 +176,7 @@
     setFeedState();
     var ctrl = "AbortController" in window ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, FETCH_TIMEOUT_MS);
-    fetch(API, { signal: ctrl ? ctrl.signal : undefined, headers: { Accept: "application/json" } })
+    fetch(API, { cache: "no-store", signal: ctrl ? ctrl.signal : undefined, headers: { Accept: "application/json" } })
       .then(function (r) {
         return r.json().catch(function () { return null; }).then(function (body) {
           if (!r.ok) throw new Error((body && body.error) || "HTTP " + r.status);

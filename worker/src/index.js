@@ -154,6 +154,9 @@ export default {
     if (hit) {
       const r = new Response(hit.body, hit);
       r.headers.set("X-Cache", "HIT");
+      // On a zone (custom domain) the Cache API rewrites max-age to the zone's
+      // Browser Cache TTL (hours). Reset it so browsers never hold a stale feed.
+      r.headers.set("Cache-Control", `public, max-age=${CACHE_SECONDS}, s-maxage=${CACHE_SECONDS}`);
       return r;
     }
 

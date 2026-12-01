@@ -60,13 +60,13 @@ cd worker && npx wrangler deploy
 ```
 
 ```bash
-npx wrangler pages deploy site --project-name lowfloat-scanner --branch main --commit-dirty=true
+./deploy.sh   # site: adds ?v=<hash> to JS/CSS URLs, then wrangler pages deploy
 ```
 
 ## Launch morning
 
 1. In `site/config.js` set `ca: "0x…"` and `ponsUrl: "https://ponsfamily.com/launchpad/0x…"`.
 2. Optional: set `LINKS.github` / `LINKS.x` (links stay hidden while null).
-3. Redeploy with the Pages command above and check that the CA strip shows Copy CA / Buy on Pons / Explorer.
+3. Redeploy with `./deploy.sh` and check that the CA strip shows Copy CA / Buy on Pons / Explorer.
 
 Not financial advice. Experimental software.

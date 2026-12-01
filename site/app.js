@@ -309,7 +309,7 @@
       '<td class="c-age" title="' + esc(new Date(Number(it.createdAt) * 1000).toUTCString()) + '">' + ago(nowS() - Number(it.createdAt)) + "</td>" +
       '<td class="c-name"><span class="nm">' + esc(it.name || "(no name)") + '</span><span class="sym">$' + esc(it.symbol) + "</span>" +
         '<span class="addr">' + esc(shortAddr(it.address)) + "</span>" + copyLine + "</td>" +
-      '<td class="c-score"><div class="score" title="Score ' + sc.score + ' / 100"><span class="score-n">' + sc.score + '</span><span class="score-bar"><i style="width:' + sc.score + '%"></i></span></div></td>' +
+      '<td class="c-score"><div class="score" title="Score ' + sc.score + ' / 100"><span class="score-n">' + sc.score + '</span><span class="score-bar"><i data-w="' + sc.score + '"></i></span></div></td>' +
       '<td class="c-flags">' + flagsCell(it) + "</td>" +
       '<td class="c-soc">' + socialsCell(it) + "</td>" +
       '<td class="c-num" data-label="Tax">' + pct(it.creatorTaxBps) + "</td>" +
@@ -341,6 +341,10 @@
       body.innerHTML = '<tr class="state-row"><td colspan="10"><span class="mono muted">No launches match these filters.</span></td></tr>';
     } else {
       body.innerHTML = list.slice(0, state.limit).map(rowHtml).join("");
+      // Set bar widths via CSSOM (CSP forbids inline style attributes).
+      body.querySelectorAll(".score-bar i[data-w]").forEach(function (el) {
+        el.style.width = Math.max(0, Math.min(100, Number(el.getAttribute("data-w")) || 0)) + "%";
+      });
     }
     list.slice(0, state.limit).forEach(function (it) { if (state.fresh.has(it.address)) state.renderedFresh.add(it.address); });
     var shown = Math.min(list.length, state.limit);
